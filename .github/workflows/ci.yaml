@@ -34,6 +34,7 @@ jobs:
         run: ./gradlew clean build
 
   deploy:
+
     name: Deploy to AWS EC2
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -54,6 +55,35 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v6
 
+      - name: Debug GitHub OIDC Claims
+        shell: bash
+        run: |
+          TOKEN_RESPONSE=$(curl -sS \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com")
+
+          OIDC_TOKEN=$(echo "$TOKEN_RESPONSE" | jq -r '.value')
+
+          if [ -z "$OIDC_TOKEN" ] || [ "$OIDC_TOKEN" = "null" ]; then
+            echo "Could not retrieve OIDC token"
+            exit 1
+          fi
+
+          OIDC_TOKEN="$OIDC_TOKEN" node -e '
+            const token = process.env.OIDC_TOKEN;
+            const payload = JSON.parse(
+              Buffer.from(token.split(".")[1], "base64url").toString()
+            );
+
+            console.log(JSON.stringify({
+              iss: payload.iss,
+              aud: payload.aud,
+              sub: payload.sub,
+              repository: payload.repository,
+              ref: payload.ref,
+              event_name: payload.event_name
+            }, null, 2));
+          '
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
