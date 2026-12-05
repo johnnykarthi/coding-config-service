@@ -13,10 +13,10 @@ public class TestController {
     public Map<String,String> getUser(){
         Map<String, String> user = new HashMap<>();
 
-        user.put("name","karthick");
+        user.put("name","Mani");
         user.put("age","25");
         user.put("salary","92500");
-
+        user.put("version","v2");
         return user;
     }
 }

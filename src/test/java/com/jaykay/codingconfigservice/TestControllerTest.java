@@ -20,7 +20,7 @@ public class TestControllerTest {
         mockMvc.perform(get("/api/user"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.name").value("karthick"))
+                .andExpect(jsonPath("$.name").value("Mani"))
                 .andExpect(jsonPath("$.age").value("25"))
                 .andExpect(jsonPath("$.salary").value("92500"));
     }
