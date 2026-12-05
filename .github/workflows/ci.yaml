@@ -93,6 +93,21 @@ jobs:
       - name: Verify AWS Identity
         run: aws sts get-caller-identity
 
+      - name: Verify ECR Permissions
+        run: |
+          aws ecr get-authorization-token \
+            --region "$AWS_REGION" \
+            --query 'authorizationData[0].proxyEndpoint' \
+            --output text
+
+          aws ecr describe-repositories \
+            --region "$AWS_REGION" \
+            --repository-names "$ECR_REPOSITORY"
+
+          aws ecr describe-images \
+            --region "$AWS_REGION" \
+            --repository-name "$ECR_REPOSITORY"  
+
       - name: Login to Amazon ECR
         run: |
           REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
